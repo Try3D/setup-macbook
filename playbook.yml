@@ -1,0 +1,8 @@
+---
+- name: Minimal macOS Neovim setup
+  hosts: localhost
+  connection: local
+  vars_files:
+    - vars/main.yml
+  tasks:
+    - import_tasks: tasks/build-neovim.yml

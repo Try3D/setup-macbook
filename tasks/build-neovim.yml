@@ -1,0 +1,32 @@
+---
+- name: Create Projects directory
+  file:
+    path: "{{ projects_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Clone Neovim repository
+  git:
+    repo: "https://github.com/neovim/neovim"
+    dest: "{{ projects_dir }}/neovim"
+    update: yes
+
+- name: Install Homebrew dependencies
+  community.general.homebrew:
+    name:
+      - ninja
+      - cmake
+      - gettext
+    state: present
+
+- name: Build Neovim
+  shell: make CMAKE_BUILD_TYPE=Release
+  args:
+    chdir: "{{ projects_dir }}/neovim"
+    creates: "{{ projects_dir }}/neovim/build/bin/nvim"
+
+- name: Install Neovim
+  shell: make install
+  args:
+    chdir: "{{ projects_dir }}/neovim"
+  become: true

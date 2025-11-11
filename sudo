@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -e
+
+# Ensure script runs with sudo privileges when needed
+if [[ $EUID -ne 0 ]]; then
+  echo "Requesting sudo access..."
+  sudo -v
+fi
+
+# Install Homebrew non-interactively, allowing sudo
+echo "Installing Homebrew..."
+NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# Set up Homebrew environment
+if [[ -d /opt/homebrew/bin ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [[ -d /usr/local/bin ]]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+else
+  echo "Homebrew installation path not found."
+  exit 1
+fi
+
+# Install Ansible silently
+echo "Installing Ansible..."
+brew install -q ansible
+
+echo "Installation complete."
